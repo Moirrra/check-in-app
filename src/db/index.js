@@ -210,21 +210,21 @@ export const deleteProject = async (projectId) => {
  * await addCheckIn(1, '2026-01-28');
  */
 export const addCheckIn = async (projectId, date = null) => {
-    try {
-        const checkinDate = date ? dayjs(date).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
-        const result = await db.runAsync(
-            'INSERT INTO checkins (project_id, checkin_date) VALUES (?, ?)',
-            [projectId, checkinDate]
-        );
-        return { project_id: projectId, checkin_date: checkinDate };
-    } catch (error) {
-        // 处理UNIQUE约束冲突 - 该日期已打卡
-        if (error.message.includes('UNIQUE constraint failed')) {
-            throw new Error('该日期已打卡');
-        }
-        console.error('Error adding checkIn:', error);
-        throw error;
+  try {
+    const db = getDB();
+    const checkinDate = date ? dayjs(date).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
+    const result = await db.runAsync(
+      'INSERT INTO checkins (project_id, checkin_date) VALUES (?, ?)',
+      [projectId, checkinDate]
+    );
+    return { project_id: projectId, checkin_date: checkinDate };
+  } catch (error) {
+    if (error.message.includes('UNIQUE constraint failed')) {
+      throw new Error('该日期已打卡');
     }
+    console.error('Error adding checkIn:', error);
+    throw error;
+  }
 };
 
 /**
