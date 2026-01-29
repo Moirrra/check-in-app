@@ -7,10 +7,10 @@ let dbInstance = null;
  * 获取数据库实例
  */
 const getDB = () => {
-  if (!dbInstance) {
-    throw new Error('Database not initialized. Call initDB() first.');
-  }
-  return dbInstance;
+    if (!dbInstance) {
+        throw new Error('Database not initialized. Call initDB() first.');
+    }
+    return dbInstance;
 };
 
 /**
@@ -77,17 +77,17 @@ export const initDB = async () => {
  * const project = await addProject('健身', '每天运动打卡', '#FF6B6B');
  */
 export const addProject = async (name, description = '', color = '#007AFF') => {
-  try {
-    const db = getDB();
-    const result = await db.runAsync(
-      'INSERT INTO projects (name, description, color) VALUES (?, ?, ?)',
-      [name, description, color]
-    );
-    return { id: result.lastInsertRowId, name, description, color };
-  } catch (error) {
-    console.error('Error adding project:', error);
-    throw error;
-  }
+    try {
+        const db = getDB();
+        const result = await db.runAsync(
+            'INSERT INTO projects (name, description, color) VALUES (?, ?, ?)',
+            [name, description, color]
+        );
+        return { id: result.lastInsertRowId, name, description, color };
+    } catch (error) {
+        console.error('Error adding project:', error);
+        throw error;
+    }
 };
 
 /**
@@ -103,6 +103,7 @@ export const addProject = async (name, description = '', color = '#007AFF') => {
  */
 export const getAllProjects = async () => {
     try {
+        const db = getDB();
         const result = await db.getAllAsync(
             'SELECT * FROM projects ORDER BY create_date DESC'
         );
@@ -126,6 +127,7 @@ export const getAllProjects = async () => {
  */
 export const getProject = async (projectId) => {
     try {
+        const db = getDB();
         const result = await db.getFirstAsync(
             'SELECT * FROM projects WHERE id = ?',
             [projectId]
@@ -154,6 +156,7 @@ export const getProject = async (projectId) => {
  */
 export const updateProject = async (projectId, name, description = '', color = '#007AFF') => {
     try {
+        const db = getDB();
         await db.runAsync(
             'UPDATE projects SET name = ?, description = ?, color = ?, update_date = CURRENT_TIMESTAMP WHERE id = ?',
             [name, description, color, projectId]
@@ -179,6 +182,7 @@ export const updateProject = async (projectId, name, description = '', color = '
  */
 export const deleteProject = async (projectId) => {
     try {
+        const db = getDB();
         await db.runAsync('DELETE FROM projects WHERE id = ?', [projectId]);
         return true;
     } catch (error) {
@@ -238,6 +242,7 @@ export const addCheckIn = async (projectId, date = null) => {
  */
 export const removeCheckIn = async (projectId, date) => {
     try {
+        const db = getDB();
         const checkinDate = dayjs(date).format('YYYY-MM-DD');
         await db.runAsync(
             'DELETE FROM checkins WHERE project_id = ? AND checkin_date = ?',
@@ -264,6 +269,7 @@ export const removeCheckIn = async (projectId, date) => {
  */
 export const isCheckedIn = async (projectId, date) => {
     try {
+        const db = getDB();
         const checkinDate = dayjs(date).format('YYYY-MM-DD');
         const result = await db.getFirstAsync(
             'SELECT id FROM checkins WHERE project_id = ? AND checkin_date = ?',
@@ -290,6 +296,7 @@ export const isCheckedIn = async (projectId, date) => {
  */
 export const getProjectCheckIns = async (projectId) => {
     try {
+        const db = getDB();
         const result = await db.getAllAsync(
             'SELECT checkin_date FROM checkins WHERE project_id = ? ORDER BY checkin_date DESC',
             [projectId]
@@ -318,6 +325,7 @@ export const getProjectCheckIns = async (projectId) => {
  */
 export const getMonthCheckIns = async (projectId, year, month) => {
     try {
+        const db = getDB();
         const startDate = dayjs().year(year).month(month - 1).startOf('month').format('YYYY-MM-DD');
         const endDate = dayjs().year(year).month(month - 1).endOf('month').format('YYYY-MM-DD');
 
@@ -351,6 +359,7 @@ export const getMonthCheckIns = async (projectId, year, month) => {
  */
 export const getCheckInStats = async (projectId) => {
     try {
+        const db = getDB();
         const allCheckIns = await db.getAllAsync(
             'SELECT checkin_date FROM checkins WHERE project_id = ? ORDER BY checkin_date DESC',
             [projectId]
